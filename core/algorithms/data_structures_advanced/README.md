@@ -111,7 +111,7 @@ mvn -B clean test
 | `absent` para enlaces de nodos y raíz de árbol | Referencia `null` | Representación nativa y canónica de ausencia de referencia en Java / Native and canonical representation of reference absence in Java |
 | `BinaryTree.contains` y `Graph.hasEdge` retornan éxito / fallo | `boolean` (`true` / `false`) | Indicador idiomático no ambiguo de pertenencia en Java / Idiomatic, unambiguous boolean indicator of membership in Java |
 | `Graph.get_neighbors(u)` retorna fallo si `u` no existe | Referencia `null` | Distingue un vértice inexistente (`null`) de un vértice aislado con vecinos vacíos (`[]`) / Distinguishes a missing vertex (`null`) from an isolated vertex with empty neighbours (`[]`) |
-| `NeighborNode` enlazado en pseudocódigo | `ArrayList<Integer>` con búsqueda e inserción ordenada manual (`insertNeighbor`) | La especificación autoriza expresamente colecciones de biblioteca para almacenamiento de adyacencia siempre que se gestionen manualmente / Specification explicitly permits library collections for adjacency storage provided operations are manual |
+| `NeighborNode` enlazado en pseudocódigo | `ArrayList<Integer>` con búsqueda e inserción ordenada manuales (`hasNeighbor`, `insertNeighbor`) | La especificación autoriza expresamente colecciones de biblioteca para almacenamiento de adyacencia siempre que se gestionen manualmente: el recorrido de búsqueda y la inserción ordenada van escritos a mano, sin `contains`, `indexOf` ni `sort` / Specification explicitly permits library collections for adjacency storage provided operations are manual: lookup traversal and sorted insertion are hand-written, without `contains`, `indexOf` or `sort` |
 
 ## 🚨 Indicadores de fallo / Failure indicators
 
