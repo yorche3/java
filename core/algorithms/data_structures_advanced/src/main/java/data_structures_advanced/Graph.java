@@ -26,6 +26,16 @@ public class Graph {
         return null;
     }
 
+    // Manual lookup: the adjacency is scanned element by element.
+    private static boolean hasNeighbor(List<Integer> neighbors, int label) {
+        for (int index = 0; index < neighbors.size(); index++) {
+            if (neighbors.get(index).intValue() == label) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Sorted insertion without duplicates.
     private void insertNeighbor(List<Integer> neighbors, int label) {
         int index = 0;
@@ -51,7 +61,7 @@ public class Graph {
         if (vertexU == null || findVertex(v) == null) {
             return false;
         }
-        if (vertexU.neighbors.contains(v)) {
+        if (hasNeighbor(vertexU.neighbors, v)) {
             return true;
         }
         insertNeighbor(vertexU.neighbors, v);
@@ -61,7 +71,7 @@ public class Graph {
 
     public boolean hasEdge(int u, int v) {
         GraphNode vertexU = findVertex(u);
-        return vertexU != null && vertexU.neighbors.contains(v);
+        return vertexU != null && hasNeighbor(vertexU.neighbors, v);
     }
 
     public List<Integer> getNeighbors(int u) {
