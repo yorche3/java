@@ -9,7 +9,7 @@ Proyectos en **Java (JDK 25+)**, con gestión de dependencias mediante **Maven**
 | Módulo | Descripción |
 | ------ | ----------- |
 | [`core/foundations/`](core/foundations/) | **Fase 0 — Fundamentos**: `helloworld`, `hellouser`, `unit_test/calculator`, `numbers` |
-| [`core/algorithms/`](core/algorithms/) | **Fase 1 — Algoritmos Puros**: `naive_sort`, `data_structures_basics`, `data_structures_advanced` |
+| [`core/algorithms/`](core/algorithms/) | **Fase 1 — Algoritmos Puros**: `naive_sort`, `data_structures_basics`, `data_structures_advanced`, `efficient_sort` |
 
 ---
 
@@ -42,6 +42,10 @@ mvn test
 
 # Data Structures Advanced Tests
 cd core/algorithms/data_structures_advanced
+mvn test
+
+# Efficient Sort Tests
+cd core/algorithms/efficient_sort
 mvn test
 ```
 
