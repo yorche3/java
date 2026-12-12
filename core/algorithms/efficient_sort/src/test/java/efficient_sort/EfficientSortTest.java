@@ -167,6 +167,39 @@ public class EfficientSortTest {
                 "siftDown should return absent when root is not below n");
     }
 
+    @Test
+    public void heapBuildKeepsIdentityForEmptyAndSingle() {
+        int[] empty = {};
+        assertSame(empty, EfficientSort.heapBuild(empty),
+                "heapBuild should keep the empty identity");
+        assertEquals(0, empty.length, "heapBuild should keep the empty length");
+
+        int[] single = {7};
+        assertSame(single, EfficientSort.heapBuild(single),
+                "heapBuild should keep the singleton identity");
+        assertArrayEquals(new int[] {7}, single, "heapBuild should keep the singleton content");
+
+        assertArrayEquals(new int[] {5, 4, 3, 1, 2},
+                EfficientSort.heapBuild(new int[] {1, 2, 3, 4, 5}),
+                "heapBuild should build a max-heap bottom-up");
+    }
+
+    @Test
+    public void siftDownAcceptsFullLengthAndRejectsOtherBounds() {
+        int[] values = {4, 2, 1, 3};
+        assertNull(EfficientSort.siftDown(values, 0, 0), "siftDown should reject n = 0");
+        assertNull(EfficientSort.siftDown(values, 4, -1), "siftDown should reject a negative root");
+        assertNull(EfficientSort.siftDown(values, 2, 2), "siftDown should reject root equal to n");
+        assertArrayEquals(new int[] {4, 2, 1, 3}, values,
+                "invalid siftDown calls should not mutate the array");
+
+        int[] valid = {1, 5, 3};
+        assertSame(valid, EfficientSort.siftDown(valid, valid.length, 0),
+                "siftDown should accept n equal to the length");
+        assertArrayEquals(new int[] {5, 1, 3}, valid,
+                "siftDown should restore the max-heap invariant");
+    }
+
     private static int checkNode(String subject, RedBlackNode node, long low, long high,
             boolean llrb, int[] total) {
         if (node == null) {
@@ -237,5 +270,39 @@ public class EfficientSortTest {
         assertNotNull(root, "duplicates tree should have a root");
         assertEquals(2, EfficientSort.rbKey(root), "duplicates tree should be rooted at 2");
         assertEquals(3, EfficientSort.rbCount(root), "duplicates tree should count three 2s");
+    }
+
+    @Test
+    public void treeAbsentSurfaceStaysAbsent() {
+        assertNull(EfficientSort.rbInsert(null, 5),
+                "rbInsert should return absent, not a fresh tree that drops the value");
+        assertNull(EfficientSort.rbToSequence(null),
+                "rbToSequence should return absent, not a present empty sequence");
+        assertNull(EfficientSort.rbRoot(null), "rbRoot of absent should be absent");
+        assertFalse(EfficientSort.rbIsRed(null), "the absent leaf should count as black");
+        assertNull(EfficientSort.rbLeft(null), "the absent leaf has no left child");
+        assertNull(EfficientSort.rbRight(null), "the absent leaf has no right child");
+
+        RedBlackTree empty = EfficientSort.rbEmpty();
+        assertNotNull(empty, "rbEmpty should return a present tree");
+        assertNull(EfficientSort.rbRoot(empty), "an empty tree should start with no root");
+        assertArrayEquals(new int[] {}, EfficientSort.rbToSequence(empty),
+                "an empty tree should emit an empty sequence");
+    }
+
+    @Test
+    public void singleInsertionLeavesABlackLeafRoot() {
+        RedBlackTree tree = EfficientSort.rbEmpty();
+        assertSame(tree, EfficientSort.rbInsert(tree, 5),
+                "rbInsert should complete the insertion on the same tree");
+        RedBlackNode root = EfficientSort.rbRoot(tree);
+        assertNotNull(root, "inserting one key should give the tree a root");
+        assertEquals(5, EfficientSort.rbKey(root), "the lone root should hold the inserted key");
+        assertEquals(1, EfficientSort.rbCount(root), "the lone root should count one occurrence");
+        assertFalse(EfficientSort.rbIsRed(root), "the lone root should be black");
+        assertNull(EfficientSort.rbLeft(root), "the lone root should have no left child");
+        assertNull(EfficientSort.rbRight(root), "the lone root should have no right child");
+        assertArrayEquals(new int[] {5}, EfficientSort.rbToSequence(tree),
+                "the lone root should emit its key once");
     }
 }
