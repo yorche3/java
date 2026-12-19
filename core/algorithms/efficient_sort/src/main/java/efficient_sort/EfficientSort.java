@@ -1,34 +1,10 @@
 package efficient_sort;
 
-/**
- * Ordenamientos por comparación del módulo 08.
- *
- * <p>Contrato: una entrada ausente devuelve {@code null}; una entrada vacía devuelve una
- * secuencia vacía presente. Sin excepciones de validación.
- *
- * <p>Propiedad de la salida:
- *
- * <ul>
- *   <li>{@code quickSort} y {@code heapSort} ordenan <em>in-place</em> y devuelven la misma
- *       secuencia recibida, incluso para cero o un elemento.
- *   <li>{@code mergeSort} y {@code redBlackTreeSort} devuelven una secuencia nueva sin modificar
- *       la entrada, incluso para cero o un elemento.
- * </ul>
- *
- * <p>Costes: quick es Hoare con pivote central, {@code O(n log n)} en promedio y {@code O(n^2)} en
- * el peor caso, con pila {@code O(log n)} porque solo recurre la partición menor; merge es {@code
- * O(n log n)} en todos los casos, estable y con buffer auxiliar {@code O(n)}; heap es {@code O(n
- * log n)} con {@code O(1)} auxiliar sobre el array mutable; el árbol rojo-negro LLRB 2-3 construye
- * en {@code O(n log(d + 1))} y emite en {@code Theta(n)} repitiendo el contador de cada clave.
- *
- * <p>Los enteros del array son el dominio. Las cotas suponen comparaciones y escrituras de coste
- * constante, garantizadas por el acceso indexado {@code O(1)} de {@code int[]}.
- *
- * <p>Superficie de prueba (no es API de dominio adicional): {@code heapBuild} y {@code siftDown}
- * para verificar el heap, y {@code rbEmpty}, {@code rbInsert}, {@code rbToSequence} más los
- * inspectores de solo lectura para verificar las invariantes del árbol. Una llamada pública
- * inválida devuelve ausencia ({@code null}) sin mutar la estructura.
- */
+// Ordenamientos por comparación del módulo 08. El contrato, la propiedad de la
+// salida y las cotas están en el README; aquí solo queda lo propio de Java: el
+// dominio es `int[]`, `null` es la ausencia y el árbol es un LLRB con nodo propio
+// dentro de este fichero.
+
 public final class EfficientSort {
 
     private EfficientSort() {
@@ -36,10 +12,8 @@ public final class EfficientSort {
 
     // ===== Quick Sort: Hoare con pivote central =====
 
-    /**
-     * Partición de Hoare. Devuelve una frontera {@code j} con {@code low <= j < high}, no la
-     * posición final del pivote.
-     */
+    // Partición de Hoare. Devuelve una frontera `j` con `low <= j < high`, no la
+    // posición final del pivote.
     private static int partition(int[] arr, int low, int high) {
         int pivot = arr[low + ((high - low) >> 1)];
         int i = low;
@@ -60,7 +34,7 @@ public final class EfficientSort {
         }
     }
 
-    /** Recurre solo la partición menor e itera la mayor: pila {@code O(log n)}. */
+    // Recurre solo la partición menor e itera la mayor: pila `O(log n)`.
     private static void quickSortHelper(int[] arr, int low, int high) {
         while (low < high) {
             int p = partition(arr, low, high);
@@ -74,7 +48,7 @@ public final class EfficientSort {
         }
     }
 
-    /** Hoare con pivote central. Ordena in-place y devuelve la misma secuencia. */
+    // Hoare con pivote central. Ordena in-place y devuelve la misma secuencia.
     public static int[] quickSort(int[] arr) {
         if (arr == null) {
             return null;
@@ -116,7 +90,7 @@ public final class EfficientSort {
         return result;
     }
 
-    /** Reconstruye la secuencia por niveles; la copia base cubre los tamaños cero y uno. */
+    // Reconstruye la secuencia por niveles; la copia base cubre los tamaños cero y uno.
     private static int[] mergeSortCopy(int[] arr) {
         if (arr.length <= 1) {
             return arr.clone();
@@ -129,7 +103,8 @@ public final class EfficientSort {
         return merge(mergeSortCopy(left), mergeSortCopy(right));
     }
 
-    /** Devuelve una secuencia nueva y preserva la entrada, incluso para cero o un elemento. */
+    // Devuelve una secuencia nueva y preserva la entrada, incluso para cero o un
+    // elemento.
     public static int[] mergeSort(int[] arr) {
         if (arr == null) {
             return null;
@@ -139,7 +114,7 @@ public final class EfficientSort {
 
     // ===== Heap Sort: max-heap plano con sift_down iterativo =====
 
-    /** Sift-down iterativo; requiere {@code 0 <= root < n <= arr.length}. */
+    // Sift-down iterativo; requiere `0 <= root < n <= arr.length`.
     private static void siftDownImpl(int[] arr, int n, int root) {
         int half = n >> 1;
         while (root < half) {
@@ -159,7 +134,7 @@ public final class EfficientSort {
         }
     }
 
-    /** Max-heap plano. Ordena in-place y devuelve la misma secuencia. */
+    // Max-heap plano. Ordena in-place y devuelve la misma secuencia.
     public static int[] heapSort(int[] arr) {
         if (arr == null) {
             return null;
@@ -175,10 +150,9 @@ public final class EfficientSort {
         return arr;
     }
 
-    /**
-     * Construcción bottom-up en {@code O(n)} sobre la secuencia recibida; devuelve la misma
-     * secuencia para que la prueba pueda seguir verificando el heap tras cada extracción.
-     */
+    // Construcción bottom-up en `O(n)` sobre la secuencia recibida; devuelve la misma
+    // secuencia para que la prueba pueda seguir verificando el heap tras cada
+    // extracción.
     public static int[] heapBuild(int[] arr) {
         if (arr == null) {
             return null;
@@ -190,12 +164,9 @@ public final class EfficientSort {
         return arr;
     }
 
-    /**
-     * Repara el subárbol con raíz {@code root} dentro del heap activo {@code [0, n)}.
-     *
-     * <p>Requiere {@code 0 <= root < n <= arr.length}. Una llamada inválida devuelve ausencia sin
-     * mutar la secuencia.
-     */
+    // Repara el subárbol con raíz `root` dentro del heap activo `[0, n)`. Requiere `0
+    // <= root < n <= arr.length`. Una llamada inválida devuelve ausencia sin mutar la
+    // secuencia.
     public static int[] siftDown(int[] arr, int n, int root) {
         if (arr == null || n <= 0 || n > arr.length || root < 0 || root >= n) {
             return null;
@@ -206,7 +177,7 @@ public final class EfficientSort {
 
     // ===== Red-Black Tree Sort: LLRB 2-3 con contador =====
 
-    /** Árbol del módulo; opaco fuera de esta clase. */
+    // Árbol del módulo; opaco fuera de esta clase.
     public static final class RedBlackTree {
         private RedBlackNode root;
 
@@ -215,7 +186,7 @@ public final class EfficientSort {
         }
     }
 
-    /** Nodo propio del módulo. {@code count} es la multiplicidad de la clave. */
+    // Nodo propio del módulo. `count` es la multiplicidad de la clave.
     public static final class RedBlackNode {
         private int key;
         private int count;
@@ -232,7 +203,7 @@ public final class EfficientSort {
         }
     }
 
-    /** {@code null} es la hoja conceptual negra: {@code isRed} es falso y no se leen campos. */
+    // `null` es la hoja conceptual negra: `isRed` es falso y no se leen campos.
     private static boolean isRed(RedBlackNode node) {
         return node != null && node.red;
     }
@@ -291,7 +262,7 @@ public final class EfficientSort {
         return node;
     }
 
-    /** Suma los contadores del subárbol para preasignar la salida. */
+    // Suma los contadores del subárbol para preasignar la salida.
     private static int totalCount(RedBlackNode node) {
         if (node == null) {
             return 0;
@@ -299,7 +270,7 @@ public final class EfficientSort {
         return node.count + totalCount(node.left) + totalCount(node.right);
     }
 
-    /** Emisión in-order con salida preasignada: {@code Theta(n)}. */
+    // Emisión in-order con salida preasignada: `Theta(n)`.
     private static void fillInOrder(RedBlackNode node, int[] out, int[] position) {
         if (node == null) {
             return;
@@ -311,7 +282,7 @@ public final class EfficientSort {
         fillInOrder(node.right, out, position);
     }
 
-    /** Inserta en un LLRB con contador, recorre in-order y devuelve una secuencia nueva. */
+    // Inserta en un LLRB con contador, recorre in-order y devuelve una secuencia nueva.
     public static int[] redBlackTreeSort(int[] arr) {
         if (arr == null) {
             return null;
@@ -331,7 +302,7 @@ public final class EfficientSort {
         return new RedBlackTree();
     }
 
-    /** Inserción completa: repara el camino recorrido y pinta la raíz de negro. */
+    // Inserción completa: repara el camino recorrido y pinta la raíz de negro.
     public static RedBlackTree rbInsert(RedBlackTree tree, int value) {
         if (tree == null) {
             return null;
@@ -340,7 +311,7 @@ public final class EfficientSort {
         return tree;
     }
 
-    /** Emisión in-order; ausencia entra, ausencia sale. */
+    // Emisión in-order; ausencia entra, ausencia sale.
     public static int[] rbToSequence(RedBlackTree tree) {
         if (tree == null) {
             return null;
@@ -354,7 +325,7 @@ public final class EfficientSort {
         return tree == null ? null : tree.root;
     }
 
-    /** Los inspectores de nodo requieren un nodo presente; {@code null} es el hijo ausente. */
+    // Los inspectores de nodo requieren un nodo presente; `null` es el hijo ausente.
     public static int rbKey(RedBlackNode node) {
         return node.key;
     }
